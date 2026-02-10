@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEXA | Intelligence Hub</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Cairo:wght@400;600;700;900&display=swap"
+        rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <style>
+        :root {
+            --primary: #6366f1;
+            --secondary: #ec4899;
+            --accent: #06b6d4;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --bg: #020617;
+            --sidebar-bg: rgba(2, 6, 23, 0.95);
+            --card-bg: rgba(15, 23, 42, 0.4);
+            --glass: rgba(255, 255, 255, 0.03);
+            --border: rgba(255, 255, 255, 0.08);
+            --text: #f8fafc;
+            --text-muted: #94a3b8;
+            --sidebar-width: 300px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Outfit', 'Cairo', sans-serif;
+            background: var(--bg);
+            background-image:
+                radial-gradient(circle at 10% 10%, rgba(99, 102, 241, 0.1) 0%, transparent 40%),
+                radial-gradient(circle at 90% 90%, rgba(236, 72, 153, 0.1) 0%, transparent 40%);
+            color: var(--text);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+        }
+
+        /* Sidebar Glassmorphism */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: var(--sidebar-bg);
+            backdrop-filter: blur(40px);
+            -webkit-backdrop-filter: blur(40px);
+            border-left: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            padding: 40px 24px;
+            z-index: 100;
+            box-shadow: -20px 0 50px rgba(0, 0, 0, 0.5);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            font-size: 2rem;
+            font-weight: 900;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 60px;
+            letter-spacing: -1.5px;
+        }
+
+        .nav-group {
+            margin-bottom: 32px;
+        }
+
+        .nav-label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            color: var(--text-muted);
+            margin-bottom: 16px;
+            padding-right: 12px;
+            font-weight: 800;
+        }
+
+        .nav-item {
+            padding: 16px 20px;
+            margin-bottom: 6px;
+            border-radius: 20px;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            font-weight: 600;
+            border: 1px solid transparent;
+        }
+
+        .nav-item:hover {
+            background: var(--glass);
+            color: var(--text);
+            transform: translateX(-4px);
+        }
+
+        .nav-item.active {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(236, 72, 153, 0.2));
+            color: var(--text);
+            border-color: rgba(99, 102, 241, 0.3);
+            box-shadow: 0 15px 30px -10px rgba(0, 0, 0, 0.3);
+        }
+
+        .nav-item i {
+            font-size: 1.25rem;
+            width: 24px;
+        }
+
+        .sys-info {
+            margin-top: auto;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.02));
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 24px;
+        }
+
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+            padding: 6px 16px;
+            border-radius: 100px;
+            font-size: 0.85rem;
+            font-weight: 800;
+            border: 1px solid rgba(16, 185, 129, 0.2);
+        }
+
+        .pulse {
+            width: 8px;
+            height: 8px;
+            background: var(--success);
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--success);
+            animation: pulse-ring 2s infinite;
+        }
+
+        @keyframes pulse-ring {
+            0% {
+                transform: scale(0.9);
+                opacity: 1;
+            }
+
+            50% {
+                transform: scale(1.4);
+                opacity: 0.4;
+            }
+
+            100% {
+                transform: scale(0.9);
+                opacity: 1;
+            }
+        }
+
+        /* Main Content */
+        .main {
+            flex: 1;
+            padding: 60px;
+            overflow-y: auto;
+            background: transparent;
+            scroll-behavior: smooth;
+        }
+
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+            animation: slideUp 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(40px) scale(0.98);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        header h1 {
+            font-size: 3.5rem;
+            font-weight: 900;
+            margin-bottom: 40px;
+            letter-spacing: -2px;
+        }
+
+        /* Metrics */
+        .metrics {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px;
+            margin-bottom: 48px;
+        }
+
+        .metric-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border);
+            border-radius: 32px;
+            padding: 32px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s;
+        }
+
+        .metric-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-8px);
+            box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.5);
+        }
+
+        .m-label {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            letter-spacing: 2px;
+            margin-bottom: 12px;
+            font-weight: 700;
+        }
+
+        .m-value {
+            font-size: 3rem;
+            font-weight: 900;
+            background: linear-gradient(to bottom, #fff, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .m-icon {
+            position: absolute;
+            right: -20px;
+            bottom: -20px;
+            font-size: 8rem;
+            opacity: 0.03;
+            transform: rotate(-15deg);
+            color: var(--primary);
+        }
+
+        /* Integrated Frames */
+        .frame-container {
+            width: 100%;
+            height: calc(100vh - 220px);
+            border: 1px solid var(--border);
+            border-radius: 32px;
+            overflow: hidden;
+            background: rgba(0, 0, 0, 0.2);
+            position: relative;
+        }
+
+        iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        .frame-header {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            z-index: 10;
+        }
+
+        .btn-glow {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 14px;
+            cursor: pointer;
+            font-weight: 700;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s;
+            box-shadow: 0 10px 20px -5px rgba(99, 102, 241, 0.4);
+        }
+
+        .btn-glow:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.1);
+            box-shadow: 0 20px 40px -10px rgba(99, 102, 241, 0.6);
+        }
+
+        /* Network Visualizations */
+        #graph-container {
+            background: radial-gradient(circle at center, rgba(15, 23, 42, 0.8), #020617);
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 24px;
+        }
+
+        .m-card {
+            background: var(--glass);
+            border: 1px solid var(--border);
+            padding: 24px;
+            border-radius: 24px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s;
+        }
+
+        .m-card:hover {
+            background: rgba(255, 255, 255, 0.06);
+            transform: scale(1.02);
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .sidebar {
+                width: 90px;
+                padding: 40px 10px;
+            }
+
+            .logo span,
+            .nav-label,
+            .nav-item span,
+            .sys-info {
+                display: none;
+            }
+
+            .nav-item {
+                justify-content: center;
+                padding: 16px;
+            }
+
+            .main {
+                padding: 40px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <aside class="sidebar">
+        <div class="logo">
+            <i class="fas fa-microchip"></i>
+            <span>NEXA</span>
+        </div>
+
+        <div class="nav-group">
+            <div class="nav-label">MATRIX CORE</div>
+            <div class="nav-item active" onclick="showSection('overview', this)">
+                <i class="fas fa-th-large"></i>
+                <span>Intelligence Hub</span>
+            </div>
+            <div class="nav-item" onclick="showSection('files', this)">
+                <i class="fas fa-folder-tree"></i>
+                <span>Digital Vault</span>
+            </div>
+            <div class="nav-item" onclick="showSection('chat', this)">
+                <i class="fas fa-comments"></i>
+                <span>Matrix Chat</span>
+            </div>
+            <div class="nav-item" onclick="showSection('analytics', this)">
+                <i class="fas fa-chart-line"></i>
+                <span>Analytics Hub</span>
+            </div>
+        </div>
+
+        <div class="nav-group">
+            <div class="nav-label">NETWORK LAYERS</div>
+            <div class="nav-item" onclick="showSection('admin', this)">
+                <i class="fas fa-user-shield"></i>
+                <span>Admin Center</span>
+            </div>
+            <div class="nav-item" onclick="showSection('network', this)">
+                <i class="fas fa-project-diagram"></i>
+                <span>Knowledge Graph</span>
+            </div>
+            <div class="nav-item" onclick="showSection('telemetry', this)">
+                <i class="fas fa-wave-square"></i>
+                <span>Live Telemetry</span>
+            </div>
+        </div>
+
+        <div class="nav-group">
+            <div class="nav-label">AUTONOMY</div>
+            <div class="nav-item" onclick="showSection('policy', this)">
+                <i class="fas fa-fingerprint"></i>
+                <span>System Policy</span>
+            </div>
+            <div class="nav-item" onclick="showSection('timeline', this)">
+                <i class="fas fa-microscope"></i>
+                <span>Audit Logs</span>
+            </div>
+        </div>
+
+        <div class="sys-info">
+            <div class="status-pill">
+                <div class="pulse"></div>
+                SYSTEM STABLE
+            </div>
+            <div style="margin-top:20px; color:var(--text-muted); font-size:0.8rem; font-weight:700;">
+                CORE IP: <span style="color:var(--text); letter-spacing:1px;">{{.LocalIP}}</span>
+            </div>
+        </div>
+    </aside>
+
+    <main class="main">
+        <!-- Overview Section -->
+        <div id="overview" class="section active">
+            <header>
+                <h1>Intelligence Hub</h1>
+            </header>
+
+            <div class="metrics">
+                <div class="metric-card">
+                    <div class="m-label">NETWORK LOAD</div>
+                    <div class="m-value" id="load-val">1.2ms</div>
+                    <i class="fas fa-bolt m-icon"></i>
+                </div>
+                <div class="metric-card">
+                    <div class="m-label">ACTIVE NODES</div>
+                    <div class="m-value" id="node-val">{{len .Services}}</div>
+                    <i class="fas fa-network-wired m-icon"></i>
+                </div>
+                <div class="metric-card">
+                    <div class="m-label">THREAT LEVEL</div>
+                    <div class="m-value" style="color:var(--success)">CLEAR</div>
+                    <i class="fas fa-shield-virus m-icon"></i>
+                </div>
+            </div>
+
+            <div class="metrics-grid">
+                <div class="m-card" onclick="showSection('files', document.querySelectorAll('.nav-item')[1])"
+                    style="cursor:pointer">
+                    <h3 style="margin-bottom:15px; display:flex; align-items:center; gap:10px;"><i
+                            class="fas fa-database" style="color:var(--accent)"></i> DIGITAL VAULT</h3>
+                    <p style="color:var(--text-muted); font-size:0.9rem; line-height:1.6;">Secure file storage and
+                        decentralized sharing across the Nexa matrix.</p>
+                </div>
+                <div class="m-card" onclick="showSection('chat', document.querySelectorAll('.nav-item')[2])"
+                    style="cursor:pointer">
+                    <h3 style="margin-bottom:15px; display:flex; align-items:center; gap:10px;"><i
+                            class="fas fa-comment-dots" style="color:var(--secondary)"></i> MATRIX CHAT</h3>
+                    <p style="color:var(--text-muted); font-size:0.9rem; line-height:1.6;">Quantum encrypted
+                        communication pipe for real-time peer interactions.</p>
+                </div>
+                <div class="m-card" onclick="showSection('analytics', document.querySelectorAll('.nav-item')[3])"
+                    style="cursor:pointer">
+                    <h3 style="margin-bottom:15px; display:flex; align-items:center; gap:10px;"><i
+                            class="fas fa-chart-pie" style="color:var(--primary)"></i> ANALYTICS HUB</h3>
+                    <p style="color:var(--text-muted); font-size:0.9rem; line-height:1.6;">Real-time tracking of network
+                        traffic, user sessions, and service performance.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Framed Sections -->
+        <div id="files" class="section">
+            <header>
+                <h1>Digital Vault</h1>
+            </header>
+            <div class="frame-container">
+                <div class="frame-header">
+                    <a href="http://{{.LocalIP}}:8081/" target="_blank" class="btn-glow">OPEN EXTERNAL <i
+                            class="fas fa-external-link-alt"></i></a>
+                </div>
+                <iframe src="/storage/"></iframe>
+            </div>
+        </div>
+
+        <div id="chat" class="section">
+            <header>
+                <h1>Matrix Chat</h1>
+            </header>
+            <div class="frame-container">
+                <div class="frame-header">
+                    <a href="http://{{.LocalIP}}:8082/" target="_blank" class="btn-glow">OPEN EXTERNAL <i
+                            class="fas fa-external-link-alt"></i></a>
+                </div>
+                <iframe src="/chat/"></iframe>
+            </div>
+        </div>
+
+        <div id="admin" class="section">
+            <header>
+                <h1>Admin Center</h1>
+            </header>
+            <div class="frame-container">
+                <div class="frame-header">
+                    <a href="http://{{.LocalIP}}:8080/" target="_blank" class="btn-glow">OPEN EXTERNAL <i
+                            class="fas fa-external-link-alt"></i></a>
+                </div>
+                <iframe src="/admin/"></iframe>
+            </div>
+        </div>
+
+        <div id="analytics" class="section">
+            <header>
+                <h1>Matrix Analytics</h1>
+            </header>
+            <div class="frame-container">
+                <div class="frame-header">
+                    <a href="http://{{.LocalIP}}:8000/analytics" target="_blank" class="btn-glow">OPEN EXTERNAL <i
+                            class="fas fa-external-link-alt"></i></a>
+                </div>
+                <iframe src="/analytics"></iframe>
+            </div>
+        </div>
+
+        <!-- Network Graph -->
+        <div id="network" class="section">
+            <header>
+                <h1>Knowledge Graph</h1>
+            </header>
+            <div class="frame-container">
+                <div id="graph-container" style="width:100%; height:100%;"></div>
+            </div>
+        </div>
+
+        <!-- Telemetry -->
+        <div id="telemetry" class="section">
+            <header>
+                <h1>Live Telemetry</h1>
+            </header>
+            <div class="metrics-grid" id="telemetry-grid"></div>
+        </div>
+
+        <!-- Policy -->
+        <div id="policy" class="section">
+            <header>
+                <h1>System Policy</h1>
+            </header>
+            <div class="m-card" style="max-width:800px; padding:40px;">
+                <form id="policy-form" onsubmit="savePolicy(event)"
+                    style="display:grid; grid-template-columns:1fr 1fr; gap:32px;">
+                    <div>
+                        <label style="display:block; margin-bottom:12px; font-weight:700; color:var(--text-muted)">MAX
+                            NETWORK NODES</label>
+                        <input type="number" name="network.max_clients"
+                            style="width:100%; padding:16px; background:rgba(0,0,0,0.3); border:1px solid var(--border); border-radius:14px; color:white; font-family:inherit;">
+                    </div>
+                    <div>
+                        <label
+                            style="display:block; margin-bottom:12px; font-weight:700; color:var(--text-muted)">TRAFFIC
+                            LIMIT (GB/s)</label>
+                        <input type="number" name="network.traffic_limit"
+                            style="width:100%; padding:16px; background:rgba(0,0,0,0.3); border:1px solid var(--border); border-radius:14px; color:white; font-family:inherit;">
+                    </div>
+                    <div style="grid-column: span 2;">
+                        <button type="submit" class="btn-glow"
+                            style="width:100%; padding:20px; font-size:1.1rem;">DEPLOY NEW PROTOCOL</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Audit Timeline -->
+        <div id="timeline" class="section">
+            <header>
+                <h1>Audit Logs</h1>
+            </header>
+            <div id="timeline-list" style="display:flex; flex-direction:column; gap:16px;"></div>
+        </div>
+    </main>
+
+    <script>
+        function showSection(id, el) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            el.classList.add('active');
+
+            if (id === 'network') initNetworkMap();
+            else if (id === 'telemetry') startTelemetry();
+            else if (id === 'policy') loadPolicy();
+            else if (id === 'timeline') loadTimeline();
+            else stopTelemetry();
+        }
+
+        let telemetryInterval;
+        function startTelemetry() {
+            updateTelemetry();
+            if (telemetryInterval) clearInterval(telemetryInterval);
+            telemetryInterval = setInterval(updateTelemetry, 2000);
+        }
+
+        function stopTelemetry() {
+            if (telemetryInterval) clearInterval(telemetryInterval);
+        }
+
+        function updateTelemetry() {
+            fetch('/api/network/map')
+                .then(r => r.json())
+                .then(topo => {
+                    const grid = document.getElementById('telemetry-grid');
+                    let html = '';
+
+                    if (topo.service_metrics) {
+                        for (const [name, metrics] of Object.entries(topo.service_metrics)) {
+                            html += '<div class="m-card" style="border-right: 4px solid var(--primary);">' +
+                                '<div class="m-label">' + name.toUpperCase() + ' MODULE</div>' +
+                                '<div class="m-value" style="font-size:1.4rem;">' + JSON.stringify(metrics, null, 1).replace(/[{}]/g, '') + '</div>' +
+                                '</div>';
+                        }
+                    }
+                    grid.innerHTML = html;
+                });
+        }
+
+        function initNetworkMap() {
+            const container = document.getElementById('graph-container');
+            container.innerHTML = '';
+            const width = container.clientWidth;
+            const height = container.clientHeight;
+
+            const svg = d3.select("#graph-container")
+                .append("svg")
+                .attr("width", width)
+                .attr("height", height)
+                .attr("viewBox", [0, 0, width, height]);
+
+            fetch('/api/network/map')
+                .then(r => r.json())
+                .then(data => {
+                    const nodes = Object.values(data.devices || {});
+                    const links = Object.values(data.connections || {}).map(l => ({
+                        source: l.source_device_id,
+                        target: l.target_device_id
+                    }));
+
+                    const simulation = d3.forceSimulation(nodes)
+                        .force("link", d3.forceLink(links).id(d => d.id).distance(100))
+                        .force("charge", d3.forceManyBody().strength(-200))
+                        .force("center", d3.forceCenter(width / 2, height / 2));
+
+                    const link = svg.append("g")
+                        .attr("stroke", "rgba(99, 102, 241, 0.3)")
+                        .selectAll("line")
+                        .data(links)
+                        .join("line");
+
+                    const node = svg.append("g")
+                        .selectAll("circle")
+                        .data(nodes)
+                        .join("circle")
+                        .attr("r", 8)
+                        .attr("fill", d => d.role === 'gateway' ? 'var(--primary)' : 'var(--secondary)')
+                        .call(d3.drag()
+                            .on("start", (e, d) => { if (!e.active) simulation.alphaTarget(0.3).restart(); d.fx = d.x; d.fy = d.y; })
+                            .on("drag", (e, d) => { d.fx = e.x; d.fy = e.y; })
+                            .on("end", (e, d) => { if (!e.active) simulation.alphaTarget(0); d.fx = null; d.fy = null; }));
+
+                    simulation.on("tick", () => {
+                        link.attr("x1", d => d.source.x).attr("y1", d => d.source.y).attr("x2", d => d.target.x).attr("y2", d => d.target.y);
+                        node.attr("cx", d => d.x).attr("cy", d => d.y);
+                    });
+                });
+        }
+
+        // --- Data Loaders ---
+        function loadPolicy() {
+            fetch('/api/governance/policy')
+                .then(r => r.json())
+                .then(p => {
+                    for (let k in p.rules) {
+                        const input = document.querySelector('input[name="' + k + '"]');
+                        if (input) input.value = p.rules[k];
+                    }
+                });
+        }
+
+        function savePolicy(e) {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const policy = { rules: {} };
+            formData.forEach((v, k) => policy.rules[k] = v);
+
+            fetch('/api/governance/policy', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(policy)
+            }).then(() => alert('System Policy Updated Root-wide.'));
+        }
+
+        function loadTimeline() {
+            fetch('/api/governance/timeline')
+                .then(r => r.json())
+                .then(logs => {
+                    const list = document.getElementById('timeline-list');
+                    list.innerHTML = logs.map(l =>
+                        '<div class="m-card" style="border-left: 4px solid var(--accent)">' +
+                        '<div style="font-size:0.7rem; color:var(--text-muted); font-weight:800; margin-bottom:5px;">' + new Date(l.timestamp).toLocaleString() + '</div>' +
+                        '<div style="font-weight:700;">' + l.event + '</div>' +
+                        '<div style="font-size:0.9rem; opacity:0.8;">' + l.description + '</div>' +
+                        '</div>'
+                    ).join('');
+                });
+        }
+    </script>
+</body>
+
+</html>

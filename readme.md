@@ -1,317 +1,83 @@
-# Nexa Protocol
+# ⚡ NEXA ULTIMATE v3.1 (Unified Core)
+### نظام المصفوفة الموحد | The Unified Matrix Ecosystem
 
-A custom network protocol built from scratch with its own DNS system. Think of it as building your own mini-internet that runs on top of TCP/IP.
+**NEXA Ultimate** هو نظام "Cloud OS" محلي متكامل. الإصدار 3.1 يقدم نقلة نوعية عبر دمج جميع الخدمات في نواة واحدة (`nexa.exe`)، مع واجهات مستخدم احترافية وتكامل عميق بين الخدمات.
 
-## What is this?
+**High-performance, unified local cloud operating system with professional UI, advanced storage, and secure communications.**
 
-Nexa is a complete network stack that includes:
+---
 
-- **Custom Protocol**: Your own communication protocol (like HTTP, but yours)
-- **DNS System**: Translate names like `mysite.nexa` into IP addresses and ports
-- **Client/Server**: Tools to interact with the network
+## 🚀 الجديد في الإصدار v3.1 (Unified Core)
 
-This isn't just a toy project - it's a fully functional alternative network layer that demonstrates how protocols and DNS actually work under the hood.
+#### 🏢 نظام الملفات الاحترافي | Professional Cloud Storage
+*   **🎨 واجهة Glassmorphism:** تصميم عصري مع دعم الوضع الليلي وتأثيرات بصرية متقدمة.
+*   **� الخزنة الرقمية (Vault):** مجلد محمي برمز مرور لتخزين الملفات الحساسة.
+*   **� مشاركة ذكية:** توليد روابط مباشرة و **QR Codes** لمشاركة الملفات فوراً مع الهواتف.
+*   **� إدارة شاملة:** دعم المجلدات، السحب والإفلات (Drag & Drop)، والبحث الفوري.
+*   **🔄 نسخ احتياطي آلي:** نظام "Auto-Backup" يعمل في الخلفية لحماية البيانات.
 
-## Project Structure
+#### 💬 الاتصال الكمي | Quantum Chat
+*   **�️ محادثة فورية:** نظام دردشة محلي آمن ومشفر بين الأجهزة المتصلة.
+*   **⚡ سرعة فائقة:** وقت استجابة (Latency) شبه معدوم داخل الشبكة المحلية.
 
-```
-nexa/
-├── server/
-│   └── server.go          # Main Nexa server (port 1413)
-├── dns/
-│   └── dns_server.go      # DNS resolution service (port 1112)
-├── client/
-│   └── client.go          # Smart client with DNS support
-├── dns_client.go          # DNS management tool
-└── go.mod
-```
+#### �️ مركز القيادة المطور | Enhanced Command Center
+*   **🎛️ تحكم مركزي:** الوصول لجميع الخدمات (التخزين، الشات، الإدارة) من مكان واحد.
+*   **🔌 بروكسي ذكي:** حل مشاكل الاتصال باستخدام توجيه داخلي (Internal Routing).
+*   **� إحصائيات حية:** مراقبة الأجهزة المتصلة وحالة السيرفر لحظياً.
 
-## How it Works
+---
 
-### The Flow
+## 🚀 البدء السريع | Quick Start
 
-1. **DNS Server** runs on port 1112 and maintains a registry of `.nexa` domains
-2. **Nexa Server** runs on port 1413 and stores/serves content
-3. **Client** can either:
-   - Connect directly to the server using `localhost:1413`
-   - Use `.nexa` domain names which get resolved via DNS first
-
-### Example Flow
-
-```
-User runs: ./client FETCH mysite.nexa
-
-1. Client sees ".nexa" extension
-2. Client queries DNS server: "What's the address for mysite.nexa?"
-3. DNS responds: "127.0.0.1:1413"
-4. Client connects to that address
-5. Client sends: FETCH mysite.nexa
-6. Server returns the stored content
+### الخطوة 1: البناء (Build)
+قم ببناء النظام بالكامل (ينتج ملف تنفيذي واحد):
+```cmd
+BUILD.bat
 ```
 
-## Installation
-
-### Prerequisites
-
-- Go 1.16 or higher
-- A terminal
-
-### Build
-
-```bash
-# Clone or download the project
-cd nexa
-
-# Build all components
-go build -o bin/server ./server/server.go
-go build -o bin/dns ./dns/dns_server.go
-go build -o bin/client ./client/client.go
-go build -o bin/dns-client ./dns_client.go
+### الخطوة 2: التشغيل (Launch)
+السكربت سيقوم بتشغيل النواة الموحدة وفتح المتصفح:
+```cmd
+bin\start-all.bat
 ```
 
-Or just run them directly with `go run`.
+**النظام سيعمل تلقائياً على:** `http://localhost:7000`
 
-## Quick Start
+---
 
-### Step 1: Start the DNS Server
+## 📂 خريطة النظام | System Map
 
-Open a terminal:
+| الخدمة | المنفذ (Port) | الوصف |
+|:---|:---:|:---|
+| **🖥️ Dashboard** | `7000` | واجهة التحكم الرئيسية (نقطة الدخول) |
+| **🌐 Gateway** | `8000` | بوابة الشبكة وتوجيه الاتصالات |
+| **⚙️ Admin Panel** | `8080` | لوحة إدارة النظام والأمان |
+| **💾 Cloud Storage** | `8081` | نظام التخزين والمشاركة المتقدم |
+| **💬 Quantum Chat** | `8082` | خدمة الدردشة والتواصل |
+| **🔍 Nexa DNS** | `1112` | خادم الأسماء المحلي (.nexa) |
+| **⚡ Core Server** | `1413` | نواة النظام (Backend Core) |
 
-```bash
-cd dns
-go run dns_server.go
-```
+---
 
-You should see:
-```
-Nexa DNS Server starting on :1112
-DNS Server ready
-Default records:
-   mysite.nexa -> 127.0.0.1:1413 (web)
-   storage.nexa -> 127.0.0.1:1413 (storage)
-```
+## 🔧 استكشاف الأخطاء | Troubleshooting
 
-Keep this running.
+### 🔴 لا يمكن الوصول للموقع (Connection Refused)
+تأكد من سماح الجدار الناري (Firewall) للتطبيق:
+1.  انتقل لمجلد `scripts/`.
+2.  شغل `fix-firewall.bat` كـ **Administrator**.
 
-### Step 2: Start the Nexa Server
+### 🔐 نسيت رمز الخزنة (Vault PIN)
+الرمز الافتراضي هو `1234`. يمكن تغييره من الكود المصدري في `pkg/services/storage/storage.go`.
 
-Open another terminal:
+---
 
-```bash
-cd server
-go run server.go
-```
+## 📜 التقنيات المستخدمة | Tech Stack
 
-You should see:
-```
-Nexa Server starting on :1413
-Server ready. Waiting for connections...
-```
+*   **Core:** Golang (Unified Monolith Architecture).
+*   **Frontend:** HTML5 / CSS3 (Glassmorphism) / Vanilla JS.
+*   **Security:** MD5 Hashing / Token-based Sharing / Role-based Access.
+*   **Orchestration:** Native Go Goroutines (No external dependencies).
 
-Keep this running too.
+---
 
-### Step 3: Use the Client
-
-Open a third terminal and try these commands:
-
-```bash
-# Test basic connectivity
-go run client/client.go PING
-
-# Store some content (direct, no DNS)
-go run client/client.go PUBLISH homepage "Welcome to Nexa"
-
-# Retrieve it
-go run client/client.go FETCH homepage
-
-# List everything stored
-go run client/client.go LIST
-
-# Now try with DNS resolution
-go run client/client.go FETCH mysite.nexa
-
-# Store content using a DNS name
-go run client/client.go PUBLISH mysite.nexa "Hello from DNS"
-```
-
-## Protocol Commands
-
-### Nexa Server Commands
-
-The server understands these commands:
-
-- **PING** - Health check, server responds with timestamp
-- **FETCH <name>** - Retrieve stored content
-- **PUBLISH <name> <content>** - Store content with a name
-- **LIST** - Show all stored items
-
-### DNS Commands
-
-Manage the DNS registry:
-
-- **PING** - Check if DNS server is alive
-- **RESOLVE <name.nexa>** - Get IP:Port for a domain
-- **REGISTER <name.nexa> <ip> <port> <service>** - Add new domain
-- **UPDATE <name.nexa> <ip> <port> <service>** - Update existing domain
-- **DELETE <name.nexa>** - Remove a domain
-- **LIST** - Show all registered domains
-
-## Usage Examples
-
-### Working with Content
-
-```bash
-# Store a homepage
-go run client/client.go PUBLISH homepage "Welcome to my site"
-
-# Store multiple pages
-go run client/client.go PUBLISH about "About page content"
-go run client/client.go PUBLISH contact "email@example.com"
-
-# Retrieve them
-go run client/client.go FETCH homepage
-go run client/client.go FETCH about
-
-# See everything
-go run client/client.go LIST
-```
-
-### Working with DNS
-
-```bash
-# See what domains exist
-go run dns_client.go LIST
-
-# Look up a domain
-go run dns_client.go RESOLVE mysite.nexa
-
-# Register a new domain
-go run dns_client.go REGISTER blog.nexa 127.0.0.1 1413 web
-
-# Now you can use it
-go run client/client.go PUBLISH blog.nexa "My first post"
-go run client/client.go FETCH blog.nexa
-
-# Update a domain (maybe it moved to a different port)
-go run dns_client.go UPDATE blog.nexa 127.0.0.1 1414 web
-
-# Remove a domain
-go run dns_client.go DELETE blog.nexa
-```
-
-### The Magic: DNS Resolution
-
-When you use a `.nexa` domain, the client automatically:
-
-1. Contacts the DNS server
-2. Gets the real IP and port
-3. Connects to that server
-4. Sends your command
-
-```bash
-# This command triggers DNS resolution
-go run client/client.go FETCH mysite.nexa
-
-# Output shows:
-# Resolving mysite.nexa via DNS...
-# Resolved to 127.0.0.1:1413
-# Connected to Nexa Server
-# [content appears here]
-```
-
-## Understanding the Code
-
-### Server (server/server.go)
-
-The server is straightforward:
-- Listens on TCP port 1413
-- Accepts connections
-- Parses incoming commands
-- Stores data in memory (a simple map)
-- Sends responses back
-
-### DNS Server (dns/dns_server.go)
-
-The DNS server:
-- Listens on TCP port 1112
-- Maintains a registry (map) of name -> address mappings
-- Handles RESOLVE queries
-- Allows registration/updates/deletion of domains
-- Thread-safe with mutex locks
-
-### Client (client/client.go)
-
-The smart client:
-- Takes command line arguments
-- Checks if the target is a `.nexa` domain
-- If yes: queries DNS first, then connects
-- If no: connects directly to localhost:1413
-- Sends the command and displays the response
-
-### DNS Client (dns_client.go)
-
-Simple DNS management tool:
-- Sends DNS commands to the DNS server
-- Formats and displays responses
-- Used for managing the DNS registry
-
-## Why This Matters
-
-This project demonstrates:
-
-1. **Protocol Design**: How protocols like HTTP actually work
-2. **DNS Resolution**: How domain names get translated to addresses
-3. **Client-Server Architecture**: The foundation of the internet
-4. **Network Programming**: Working with TCP sockets in Go
-
-You're not using any framework or library for the protocol itself - it's all raw TCP connections and string parsing. This is how the real internet works at a lower level.
-
-## Limitations
-
-- **In-Memory Storage**: Server data is lost on restart
-- **No Encryption**: Everything is plain text
-- **No Authentication**: Anyone can publish/fetch
-- **Single-Threaded DNS**: One query at a time (though the server handles multiple connections)
-- **Local Only**: Designed for localhost, but can work on LAN
-
-## Future Ideas
-
-- Add persistent storage (save to disk)
-- Implement authentication
-- Add TLS/encryption
-- Support binary data transfer
-- Build a simple web interface
-- Make DNS distributed
-- Add caching layers
-- Support multiple server instances
-
-## Troubleshooting
-
-**"Connection refused" error:**
-- Make sure the server is running first
-- Check the port numbers match (1413 for server, 1112 for DNS)
-
-**DNS resolution fails:**
-- Ensure DNS server is running
-- Verify the domain is registered with `go run dns_client.go LIST`
-
-**"Not found" errors:**
-- Use LIST command to see what's actually stored
-- Remember: storage is in-memory, restart = data loss
-
-## Technical Details
-
-- **Language**: Go
-- **Network**: TCP/IP
-- **Protocol**: Custom text-based
-- **DNS Port**: 1112
-- **Server Port**: 1413
-- **Response Format**: Status line + body + END marker
-
-## License
-
-This is a learning project. Use it however you want.
-
-## Contributing
-
-This is an educational project showing protocol fundamentals. Feel free to fork and experiment.
+> **Nexa Ultimate** - The Future of Local Cloud Networking. 🌐�
